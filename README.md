@@ -1,58 +1,49 @@
 # Automated Media Pipeline
 
-> Modulare Python-Pipeline zur automatisierten Erfassung, Transkription, Highlight-Analyse und Ausspielung von Videoinhalten via CLI.  
-> Entwickelt nach klaren DevSecOps- und Clean-Architecture-Prinzipien.
+> 🇩🇪 [Deutsche Version](README.de.md)
 
----
+A modular Python CLI pipeline for automated video ingestion, transcription, highlight extraction, and rendering—built with deterministic stages, schema validation, and human-in-the-loop approval.
 
-## Architektur & Funktionsweise
+## Problem
 
-Die Pipeline verarbeitet Rohvideos in einer deterministischen Stage-Architektur:
+Processing long-form video content into short, subtitled clips typically involves brittle one-off scripts, manual FFmpeg commands, and inconsistent intermediate formats that are hard to test or resume.
 
-1. **Stage 00 – Channel & Source Resolution:** Identifikation verfuegbarer Quellvideos via yt-dlp.
-2. **Stage 01 – Ingest:** Zuverlaessiger Download von Video- und Metadaten-Streams.
-3. **Stage 02 – Transcribe:** Spracherkennung und Generierung synchronisierter Untertitel.
-4. **Stage 03 – Highlight Extraction:** Semantische Analyse relevanter Segmente basierend auf definierten JSON-Schemas.
-5. **Stage 04 – Rendering & Formatting:** Verlustfreier Zuschnitt auf Hochformat (9:16) inklusive Untertiteln und Thumbnail-Generierung via FFMPEG.
+## Solution
 
----
+This pipeline breaks video processing into isolated, testable stages connected by a central `PipelineContext`:
 
-## Technische Highlights
+1. **Stage 00 — Source Resolution:** Discover available source videos via `yt-dlp`.
+2. **Stage 01 — Ingest:** Download video and metadata streams reliably.
+3. **Stage 02 — Transcribe:** Run speech recognition and generate synchronized subtitles.
+4. **Stage 03 — Highlight Extraction:** Extract relevant segments validated against strict JSON schemas (`config/schemas/`).
+5. **Stage 04 — Rendering & Formatting:** Crop to vertical format (9:16), burn in subtitles, and generate thumbnails via `ffmpeg`.
 
-- **Dependency Injection:** Zentral gesteuerter `PipelineContext` ermoeglicht isolierte Tests fuer jede einzelne Verarbeitungsstufe.
-- **Validierung via Schemas:** Alle KI-gestuetzten Zwischenergebnisse werden gegen strikte JSON-Schemas (`config/schemas/`) validiert.
-- **Human-in-the-Loop:** Die Pipeline bereitet Inhalte autonom vor – die Freigabe und Veroeffentlichung erfolgt immer durch den Menschen.
-- **Datenschutz & Hygiene:** Authentifizierungs-Cookies und Tokens werden ausschliesslich fluechtig im Arbeitsspeicher gehalten und niemals persistiert oder versioniert.
+### Key Design Principles
+- **Dependency Injection:** `PipelineContext` allows isolated unit testing per stage.
+- **Schema Validation:** AI-assisted intermediate outputs are validated against JSON schemas before downstream rendering.
+- **Human-in-the-Loop:** Content is prepared automatically, while final review and publishing remain manual.
+- **Secret Hygiene:** Cookies and tokens stay in memory or local `.env` (excluded via `.gitignore`).
 
----
-
-## Schnellstart
+## Quickstart
 
 ```bash
-# Virtuelle Umgebung einrichten & Abhaengigkeiten installieren
+# 1. Clone the repository
+git clone https://github.com/Awoss04/automated-media-pipeline.git
+cd automated-media-pipeline
+
+# 2. Create a virtual environment and install dependencies
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 
-# Pipeline-Status pruefen
-PYTHONPATH=src python -m media_pipeline status
+# 3. Configure local environment variables
+cp .env.example .env
 
-# Testlauf ausfuehren
+# 4. Check pipeline status or run a dry-run
+PYTHONPATH=src python -m media_pipeline status
 PYTHONPATH=src python -m media_pipeline run --dry-run
 ```
 
-## Konfiguration
+## License
 
-Kopieren Sie die Vorlage `.env.example` nach `.env`:
-
-```bash
-cp .env.example .env
-```
-
-Saemtliche systemspezifischen Pfade und Einstellungen verbleiben ausschliesslich in der lokalen `.env` (via `.gitignore` geschuetzt).
-
----
-
-## Lizenz
-
-MIT License
+[MIT License](LICENSE) — Copyright (c) 2026 Artur Walz
